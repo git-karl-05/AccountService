@@ -1,10 +1,12 @@
 package org.accountservice.service;
 
 
+import jakarta.persistence.*;
 import org.accountservice.dto.AccountRequest;
 import org.accountservice.dto.AccountResponse;
 import org.accountservice.entity.AccountEntity;
 import org.accountservice.entity.AccountStatus;
+import org.accountservice.entity.AccountType;
 import org.accountservice.exception.AccountNotActiveException;
 import org.accountservice.exception.AccountNotFoundException;
 import org.accountservice.exception.InsufficientFundsException;
@@ -29,7 +31,20 @@ public class AccountServiceImpl implements AccountService{
 
     @Override
     public AccountResponse createAccount(AccountRequest request) {
-        return null;
+        AccountEntity account = new AccountEntity();
+
+//        private Long accountId;
+//        private Long customerId;
+//        private String accountNumber;
+//        private AccountType accountType;
+//        private BigDecimal balance;
+//        private AccountStatus accountStatus;
+
+        account.setCustomerId(request.getCustomerId());
+        account.setAccountNumber(generateAccountNumber());
+        account.setAccountType(request.getAccountType());
+        account.setBalance(request.getInitialBalance());
+        account.setAccountStatus(AccountStatus.ACTIVE);
     }
 
     @Override
@@ -77,6 +92,13 @@ public class AccountServiceImpl implements AccountService{
         account.setBalance(newBalance);
 
         return new AccountResponse(accountRepository.save(account));
+    }
+
+    private String generateAccountNumber() {
+        long number = 1_000_000_000L +
+                (long) (Math.random() * 9_000_000_000L);
+
+        return String.valueOf(number);
     }
 
     private void validateAccount(AccountEntity account, Long accountId, BigDecimal amount) {

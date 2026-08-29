@@ -15,7 +15,7 @@ public class AccountEntity {
     @Column(nullable = false)
     private Long customerId;
 
-    @Column(nullable = false)
+    @Column(unique = true, nullable = false)
     private String accountNumber;
 
     @Enumerated(EnumType.STRING)
