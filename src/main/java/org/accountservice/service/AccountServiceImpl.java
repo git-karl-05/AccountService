@@ -17,6 +17,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -33,18 +34,15 @@ public class AccountServiceImpl implements AccountService{
     public AccountResponse createAccount(AccountRequest request) {
         AccountEntity account = new AccountEntity();
 
-//        private Long accountId;
-//        private Long customerId;
-//        private String accountNumber;
-//        private AccountType accountType;
-//        private BigDecimal balance;
-//        private AccountStatus accountStatus;
-
         account.setCustomerId(request.getCustomerId());
         account.setAccountNumber(generateAccountNumber());
         account.setAccountType(request.getAccountType());
         account.setBalance(request.getInitialBalance());
         account.setAccountStatus(AccountStatus.ACTIVE);
+        account.setCreatedAt(LocalDateTime.now());
+        account.setLastUpdated(LocalDateTime.now());
+
+        return new AccountResponse(accountRepository.save(account));
     }
 
     @Override

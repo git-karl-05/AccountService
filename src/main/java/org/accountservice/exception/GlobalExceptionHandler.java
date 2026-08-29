@@ -9,13 +9,15 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-//    @ExceptionHandler(AccountNotFoundException.class)
-//    public ResponseEntity<ErrorResponse> handleAccountNotFoundException(AccountNotFoundException exception) {
-//        ErrorResponse errorResponse = new ErrorResponse(
-//                HttpStatus.NOT_FOUND.value(),
-//                exception.getMessage()
-//        );
-//
-//        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
-//    }
+    @ExceptionHandler(AccountNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleAccountNotFoundException(AccountNotFoundException exception) {
+        ErrorResponse errorResponse = new ErrorResponse(
+                HttpStatus.NOT_FOUND.value(),
+                exception.getMessage()
+        );
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
+    }
+
+//    @ExceptionHandler()
 }

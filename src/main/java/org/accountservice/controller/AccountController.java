@@ -1,9 +1,11 @@
 package org.accountservice.controller;
 
 
+import org.accountservice.dto.AccountRequest;
 import org.accountservice.dto.AccountResponse;
 import org.accountservice.service.AccountService;
 import org.accountservice.service.AccountServiceImpl;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,18 +22,23 @@ public class AccountController {
     }
 
     @GetMapping("/{accountId}")
-    public ResponseEntity<AccountResponse> getAccountById(Long id) {
-        return ResponseEntity.ok(accountService.getAccountById(id));
+    public ResponseEntity<AccountResponse> getAccountById(@PathVariable Long accountId) {
+        return ResponseEntity.ok(accountService.getAccountById(accountId));
     }
 
     @PostMapping("/{accountId}/debit")
-    public void debitAccount(@PathVariable Long accountId, @RequestBody BigDecimal amount) {
-        accountService.debitAccount(accountId, amount);
+    public ResponseEntity<AccountResponse> debitAccount(@PathVariable Long accountId, @RequestBody BigDecimal amount) {
+        return ResponseEntity.ok(accountService.debitAccount(accountId, amount));
     }
 
     @PostMapping("/{accountId}/credit")
-    public void creditAccount(@PathVariable Long accountId, @RequestBody BigDecimal amount) {
-        accountService.creditAccount(accountId, amount);
+    public ResponseEntity<AccountResponse> creditAccount(@PathVariable Long accountId, @RequestBody BigDecimal amount) {
+        return ResponseEntity.ok(accountService.creditAccount(accountId, amount));
+    }
+
+    @PostMapping
+    public ResponseEntity<AccountResponse> createAccount(@RequestBody AccountRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(accountService.createAccount(request));
     }
 
 }

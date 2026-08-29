@@ -4,8 +4,10 @@ package org.accountservice.entity;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Entity
+@Table(name = "accounts")
 public class AccountEntity {
 
     @Id
@@ -25,6 +27,9 @@ public class AccountEntity {
 
     @Enumerated(EnumType.STRING)
     private AccountStatus accountStatus;
+
+    private LocalDateTime createdAt;
+    private LocalDateTime lastUpdated;
 
     public AccountEntity() {}
 
@@ -82,5 +87,21 @@ public class AccountEntity {
 
     public void setAccountStatus(AccountStatus accountStatus) {
         this.accountStatus = accountStatus;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getLastUpdated() {
+        return lastUpdated;
+    }
+
+    public void setLastUpdated(LocalDateTime lastUpdated) {
+        this.lastUpdated = lastUpdated;
     }
 }
