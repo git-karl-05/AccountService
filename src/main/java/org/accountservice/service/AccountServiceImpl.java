@@ -1,17 +1,98 @@
 package org.accountservice.service;
 
+
+import org.accountservice.dto.AccountRequest;
 import org.accountservice.dto.AccountResponse;
 import org.accountservice.entity.AccountEntity;
+import org.accountservice.entity.AccountStatus;
+import org.accountservice.exception.AccountNotActiveException;
+import org.accountservice.exception.AccountNotFoundException;
+import org.accountservice.exception.InsufficientFundsException;
+import org.accountservice.exception.InvalidTransactionAmountException;
 import org.accountservice.repository.AccountRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.util.List;
 
-public class AccountService {
+@Service
+public class AccountServiceImpl implements AccountService{
 
-//    Initial balance cannot be negative.
-//    Account type must be valid.
-//    Account status starts as ACTIVE.
-//    If an account does not exist, return 404.
+    private static final Logger log = LoggerFactory.getLogger(AccountServiceImpl.class);
+    private final AccountRepository accountRepository;
+
+    public AccountServiceImpl(AccountRepository accountRepository){
+        this.accountRepository = accountRepository;
+    }
+
+    @Override
+    public AccountResponse createAccount(AccountRequest request) {
+        return null;
+    }
+
+    @Override
+    public AccountResponse getAccountById(Long accountId) {
+
+        AccountEntity existingAccount = getAccountEntityById(accountId);
+
+        return new AccountResponse(existingAccount);
+    }
+
+    @Override
+    public List<AccountResponse> getAllAccounts() {
+
+        return accountRepository.findAll()
+                .stream()
+                .map(AccountResponse::new)
+                .toList();
+    }
+
+    @Override
+    public AccountResponse debitAccount(Long accountId, BigDecimal amount) {
+
+        AccountEntity account = getAccountEntityById(accountId);
+
+        validateAccount(account, accountId, amount);
+
+        if (account.getBalance().compareTo(amount) < 0) {
+            throw new InsufficientFundsException();
+        }
+
+        BigDecimal newBalance = account.getBalance().subtract(amount);
+        account.setBalance(newBalance);
+
+        return new AccountResponse(accountRepository.save(account));
+    }
+
+    @Override
+    public AccountResponse creditAccount(Long accountId, BigDecimal amount) {
+
+        AccountEntity account = getAccountEntityById(accountId);
+
+        validateAccount(account, accountId, amount);
+
+        BigDecimal newBalance = account.getBalance().add(amount);
+        account.setBalance(newBalance);
+
+        return new AccountResponse(accountRepository.save(account));
+    }
+
+    private void validateAccount(AccountEntity account, Long accountId, BigDecimal amount) {
+
+        if (!AccountStatus.ACTIVE.equals(account.getAccountStatus())) {
+            throw new AccountNotActiveException(accountId);
+        }
+
+        if (amount == null || (amount.compareTo(BigDecimal.ZERO) <= 0)) {
+            throw new InvalidTransactionAmountException(amount);
+        }
+    }
+
+    private AccountEntity getAccountEntityById(Long accountId) {
+
+        return accountRepository.findById(accountId)
+                .orElseThrow(() -> new AccountNotFoundException(accountId));
+    }
 }

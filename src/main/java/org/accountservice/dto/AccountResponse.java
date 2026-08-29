@@ -2,27 +2,31 @@ package org.accountservice.dto;
 
 import jakarta.persistence.Column;
 import org.accountservice.entity.AccountEntity;
+import org.accountservice.entity.AccountStatus;
+import org.accountservice.entity.AccountType;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 public class AccountResponse {
 
-    private Long id;
     private Long accountId;
+    private Long customerId;
+    private String accountNumber;
+    private AccountType accountType;
     private BigDecimal balance;
+    private AccountStatus accountStatus;
+    private LocalDateTime createdAt;
 
-    public AccountResponse(AccountEntity entity) {
-        this.id = entity.getId();
-        this.accountId = entity.getAccountId();
-        this.balance = entity.getBalance();
-    }
+    public AccountResponse() {}
 
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
+    public AccountResponse(AccountEntity accountEntity) {
+        this.accountId = accountEntity.getAccountId();
+        this.customerId = accountEntity.getCustomerId();
+        this.accountNumber = accountEntity.getAccountNumber();
+        this.accountType = accountEntity.getAccountType();
+        this.balance = accountEntity.getBalance();
+        this.accountStatus = accountEntity.getAccountStatus();
     }
 
     public Long getAccountId() {
@@ -33,11 +37,51 @@ public class AccountResponse {
         this.accountId = accountId;
     }
 
+    public Long getCustomerId() {
+        return customerId;
+    }
+
+    public void setCustomerId(Long customerId) {
+        this.customerId = customerId;
+    }
+
+    public String getAccountNumber() {
+        return accountNumber;
+    }
+
+    public void setAccountNumber(String accountNumber) {
+        this.accountNumber = accountNumber;
+    }
+
+    public AccountType getAccountType() {
+        return accountType;
+    }
+
+    public void setAccountType(AccountType accountType) {
+        this.accountType = accountType;
+    }
+
     public BigDecimal getBalance() {
         return balance;
     }
 
     public void setBalance(BigDecimal balance) {
         this.balance = balance;
+    }
+
+    public AccountStatus getAccountStatus() {
+        return accountStatus;
+    }
+
+    public void setAccountStatus(AccountStatus accountStatus) {
+        this.accountStatus = accountStatus;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 }

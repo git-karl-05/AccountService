@@ -1,2 +1,6 @@
-package org.accountservice.entity;public enum AccountType {
+package org.accountservice.entity;
+
+public enum AccountType {
+    CHECKINGS,
+    SAVINGS
 }

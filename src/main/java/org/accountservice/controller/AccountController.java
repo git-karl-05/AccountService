@@ -1,15 +1,13 @@
 package org.accountservice.controller;
 
 
-import jakarta.validation.Valid;
 import org.accountservice.dto.AccountResponse;
 import org.accountservice.service.AccountService;
-import org.slf4j.LoggerFactory;
+import org.accountservice.service.AccountServiceImpl;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.math.BigDecimal;
 
 @RestController
 @RequestMapping("/api/accounts")
@@ -22,8 +20,18 @@ public class AccountController {
     }
 
     @GetMapping("/{accountId}")
-    public ResponseEntity<AccountResponse> getAccountByAccountId(@Valid @PathVariable Long accountId) {
-        AccountResponse response = accountService.getAccountByAccountId(accountId);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<AccountResponse> getAccountById(Long id) {
+        return ResponseEntity.ok(accountService.getAccountById(id));
     }
+
+    @PostMapping("/{accountId}/debit")
+    public void debitAccount(@PathVariable Long accountId, @RequestBody BigDecimal amount) {
+        accountService.debitAccount(accountId, amount);
+    }
+
+    @PostMapping("/{accountId}/credit")
+    public void creditAccount(@PathVariable Long accountId, @RequestBody BigDecimal amount) {
+        accountService.creditAccount(accountId, amount);
+    }
+
 }

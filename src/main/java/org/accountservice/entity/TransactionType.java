@@ -1,2 +1,7 @@
-package org.accountservice.entity;public enum TransactionType {
+package org.accountservice.entity;
+
+public enum TransactionType {
+    DEPOSIT,
+    WITHDRAWAL,
+    TRANSFER
 }
