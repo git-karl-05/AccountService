@@ -1,17 +1,23 @@
 ### Get source account
-GET http://localhost:8081/api/accounts/1
+GET http://localhost:8082/api/accounts/1
 
 ### Get destination account
-GET http://localhost:8081/api/accounts/2
+GET http://localhost:8082/api/accounts/2
 
 ### Debit $500 from account 1
-POST http://localhost:8081/api/accounts/1/debit
+POST http://localhost:8082/api/accounts/1/debit
 Content-Type: application/json
 
-500.00
+{
+  "operationId": "TEST-DEBIT-001",
+  "amount": 500
+}
 
 ### Credit $500 to account 2
-POST http://localhost:8081/api/accounts/2/credit
+POST http://localhost:8082/api/accounts/1/credit
 Content-Type: application/json
 
-500.00
+{
+  "operationId": "TEST-DEBIT-001",
+  "amount": 500
+}
