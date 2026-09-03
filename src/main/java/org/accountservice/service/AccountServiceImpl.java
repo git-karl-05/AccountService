@@ -2,16 +2,20 @@ package org.accountservice.service;
 
 
 import jakarta.persistence.*;
+import jakarta.transaction.Transactional;
 import org.accountservice.dto.AccountRequest;
 import org.accountservice.dto.AccountResponse;
+import org.accountservice.dto.AccountTransactionRequest;
 import org.accountservice.entity.AccountEntity;
 import org.accountservice.entity.AccountStatus;
 import org.accountservice.entity.AccountType;
+import org.accountservice.entity.ProcessedOperationEntity;
 import org.accountservice.exception.AccountNotActiveException;
 import org.accountservice.exception.AccountNotFoundException;
 import org.accountservice.exception.InsufficientFundsException;
 import org.accountservice.exception.InvalidTransactionAmountException;
 import org.accountservice.repository.AccountRepository;
+import org.accountservice.repository.ProcessedOperationRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -25,9 +29,11 @@ public class AccountServiceImpl implements AccountService{
 
     private static final Logger log = LoggerFactory.getLogger(AccountServiceImpl.class);
     private final AccountRepository accountRepository;
+    private final ProcessedOperationRepository processedOperationRepository;
 
-    public AccountServiceImpl(AccountRepository accountRepository){
+    public AccountServiceImpl(AccountRepository accountRepository, ProcessedOperationRepository processedOperationRepository){
         this.accountRepository = accountRepository;
+        this.processedOperationRepository = processedOperationRepository;
     }
 
     @Override
@@ -46,7 +52,7 @@ public class AccountServiceImpl implements AccountService{
     }
 
     @Override
-    public AccountResponse getAccountById(Long accountId) {
+    public AccountResponse getAccountById(Long accountId) throws Exception {
 
         AccountEntity existingAccount = getAccountEntityById(accountId);
 
@@ -62,15 +68,20 @@ public class AccountServiceImpl implements AccountService{
                 .toList();
     }
 
+    @Transactional
     @Override
-    public AccountResponse debitAccount(Long accountId, BigDecimal amount) {
+    public AccountResponse debitAccount(Long accountId, AccountTransactionRequest request) {
+
+        if (processedOperationRepository.existsByOperationId(request.getOperationId())) {
+            return new AccountResponse(getAccountEntityById(accountId));
+        }
 
         log.info("Beginning debit process for account ID: {} for amount: {}", accountId, amount);
         AccountEntity account = getAccountEntityById(accountId);
 
-        validateAccount(account, accountId, amount);
+        validateAccount(account, request.getAmount());
 
-        if (account.getBalance().compareTo(amount) < 0) {
+        if (account.getBalance().compareTo(request.getAmount()) < 0) {
             throw new InsufficientFundsException();
         }
 
@@ -78,22 +89,49 @@ public class AccountServiceImpl implements AccountService{
         log.info("Saving account ID: {} with updated balance: {}", accountId, newBalance);
         account.setBalance(newBalance);
 
-        return new AccountResponse(accountRepository.save(account));
+        accountRepository.save(account);
+
+        ProcessedOperationEntity operation = new ProcessedOperationEntity();
+
+        operation.setOperationId(request.getOperationId());
+        operation.setAccountId(accountId);
+        operation.setAmount(request.getAmount());
+        operation.setOperationType("DEBIT");
+
+        processedOperationRepository.save(operation);
+
+        return new AccountResponse(account);
     }
 
+    @Transactional
     @Override
-    public AccountResponse creditAccount(Long accountId, BigDecimal amount) {
+    public AccountResponse creditAccount(Long accountId, AccountTransactionRequest request) {
+
+        if (processedOperationRepository.existsByOperationId(request.getOperationId())) {
+            return new AccountResponse(getAccountEntityById(accountId));
+        }
 
         log.info("Beginning credit process for account ID: {} for amount: {}", accountId, amount);
         AccountEntity account = getAccountEntityById(accountId);
 
-        validateAccount(account, accountId, amount);
+        validateAccount(account, request.getAmount());
 
         BigDecimal newBalance = account.getBalance().add(amount);
         log.info("Saving account ID: {} with updated balance: {}", accountId, newBalance);
         account.setBalance(newBalance);
 
-        return new AccountResponse(accountRepository.save(account));
+        accountRepository.save(account);
+
+        ProcessedOperationEntity operation = new ProcessedOperationEntity();
+
+        operation.setOperationId(request.getOperationId());
+        operation.setAccountId(accountId);
+        operation.setAmount(request.getAmount());
+        operation.setOperationType("CREDIT");
+
+        processedOperationRepository.save(operation);
+
+        return new AccountResponse(account);
     }
 
     private String generateAccountNumber() {
@@ -103,10 +141,10 @@ public class AccountServiceImpl implements AccountService{
         return String.valueOf(number);
     }
 
-    private void validateAccount(AccountEntity account, Long accountId, BigDecimal amount) {
+    private void validateAccount(AccountEntity account, BigDecimal amount) {
 
         if (!AccountStatus.ACTIVE.equals(account.getAccountStatus())) {
-            throw new AccountNotActiveException(accountId);
+            throw new AccountNotActiveException(account.getAccountId());
         }
 
         if (amount == null || (amount.compareTo(BigDecimal.ZERO) <= 0)) {
@@ -118,5 +156,10 @@ public class AccountServiceImpl implements AccountService{
 
         return accountRepository.findById(accountId)
                 .orElseThrow(() -> new AccountNotFoundException(accountId));
+    }
+
+    private ProcessedOperationEntity getProcessedOperationById(Long operationId) {
+        return processedOperationRepository.findById(operationId)
+                .orElseThrow(() -> new RuntimeException("Processed operation not found"));
     }
 }
