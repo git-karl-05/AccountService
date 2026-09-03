@@ -65,6 +65,7 @@ public class AccountServiceImpl implements AccountService{
     @Override
     public AccountResponse debitAccount(Long accountId, BigDecimal amount) {
 
+        log.info("Beginning debit process for account ID: {} for amount: {}", accountId, amount);
         AccountEntity account = getAccountEntityById(accountId);
 
         validateAccount(account, accountId, amount);
@@ -74,6 +75,7 @@ public class AccountServiceImpl implements AccountService{
         }
 
         BigDecimal newBalance = account.getBalance().subtract(amount);
+        log.info("Saving account ID: {} with updated balance: {}", accountId, newBalance);
         account.setBalance(newBalance);
 
         return new AccountResponse(accountRepository.save(account));
@@ -82,11 +84,13 @@ public class AccountServiceImpl implements AccountService{
     @Override
     public AccountResponse creditAccount(Long accountId, BigDecimal amount) {
 
+        log.info("Beginning credit process for account ID: {} for amount: {}", accountId, amount);
         AccountEntity account = getAccountEntityById(accountId);
 
         validateAccount(account, accountId, amount);
 
         BigDecimal newBalance = account.getBalance().add(amount);
+        log.info("Saving account ID: {} with updated balance: {}", accountId, newBalance);
         account.setBalance(newBalance);
 
         return new AccountResponse(accountRepository.save(account));
