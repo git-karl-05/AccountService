@@ -2,6 +2,7 @@ package org.accountservice;
 
 import org.accountservice.dto.AccountRequest;
 import org.accountservice.dto.AccountResponse;
+import org.accountservice.dto.AccountTransactionRequest;
 import org.accountservice.entity.AccountEntity;
 import org.accountservice.entity.AccountStatus;
 import org.accountservice.entity.AccountType;
@@ -55,11 +56,13 @@ public class AccountServiceTest {
     }
 
     @Test
-    public void debitAccount_shouldDecreaseBalance() {
+    public void debitAccount_shouldDecreaseBalance() throws Exception {
 
         AccountEntity account = createAccountEntity();
 
-        BigDecimal debitAmount = BigDecimal.valueOf(25);
+        AccountTransactionRequest request = new AccountTransactionRequest();
+        request.setAmount(BigDecimal.valueOf(25));
+
 
         when(accountRepository.findById(1L))
                 .thenReturn(Optional.of(account));
@@ -67,7 +70,7 @@ public class AccountServiceTest {
         when(accountRepository.save(any(AccountEntity.class)))
                 .thenReturn(account);
 
-        AccountResponse result = accountServiceImpl.debitAccount(1L, debitAmount);
+        AccountResponse result = accountServiceImpl.debitAccount(1L, request);
 
         assertEquals(0, result.getBalance().compareTo(BigDecimal.valueOf(75)));
 

@@ -2,6 +2,7 @@ package org.accountservice.service;
 
 import org.accountservice.dto.AccountRequest;
 import org.accountservice.dto.AccountResponse;
+import org.accountservice.dto.AccountTransactionRequest;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -14,7 +15,7 @@ public interface AccountService {
 
     List<AccountResponse> getAllAccounts();
 
-    AccountResponse debitAccount(Long accountId, BigDecimal amount);
+    AccountResponse debitAccount(Long accountId, AccountTransactionRequest request);
 
-    AccountResponse creditAccount(Long accountId, BigDecimal amount);
+    AccountResponse creditAccount(Long accountId, AccountTransactionRequest request);
 }

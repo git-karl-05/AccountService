@@ -3,6 +3,7 @@ package org.accountservice.controller;
 
 import org.accountservice.dto.AccountRequest;
 import org.accountservice.dto.AccountResponse;
+import org.accountservice.dto.AccountTransactionRequest;
 import org.accountservice.service.AccountService;
 import org.accountservice.service.AccountServiceImpl;
 import org.springframework.http.HttpStatus;
@@ -27,13 +28,13 @@ public class AccountController {
     }
 
     @PostMapping("/{accountId}/debit")
-    public ResponseEntity<AccountResponse> debitAccount(@PathVariable Long accountId, @RequestBody BigDecimal amount) {
-        return ResponseEntity.ok(accountService.debitAccount(accountId, amount));
+    public ResponseEntity<AccountResponse> debitAccount(@PathVariable Long accountId, @RequestBody AccountTransactionRequest request) {
+        return ResponseEntity.ok(accountService.debitAccount(accountId, request));
     }
 
     @PostMapping("/{accountId}/credit")
-    public ResponseEntity<AccountResponse> creditAccount(@PathVariable Long accountId, @RequestBody BigDecimal amount) {
-        return ResponseEntity.ok(accountService.creditAccount(accountId, amount));
+    public ResponseEntity<AccountResponse> creditAccount(@PathVariable Long accountId, @RequestBody AccountTransactionRequest request) {
+        return ResponseEntity.ok(accountService.creditAccount(accountId, request));
     }
 
     @PostMapping
