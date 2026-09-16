@@ -76,6 +76,7 @@ public class AccountServiceImpl implements AccountService{
             return new AccountResponse(getAccountEntityById(accountId));
         }
 
+        log.info("Beginning debit process for account ID: {} for amount: {}", accountId, amount);
         AccountEntity account = getAccountEntityById(accountId);
 
         validateAccount(account, request.getAmount());
@@ -84,7 +85,8 @@ public class AccountServiceImpl implements AccountService{
             throw new InsufficientFundsException();
         }
 
-        BigDecimal newBalance = account.getBalance().subtract(request.getAmount());
+        BigDecimal newBalance = account.getBalance().subtract(amount);
+        log.info("Saving account ID: {} with updated balance: {}", accountId, newBalance);
         account.setBalance(newBalance);
 
         accountRepository.save(account);
@@ -109,11 +111,13 @@ public class AccountServiceImpl implements AccountService{
             return new AccountResponse(getAccountEntityById(accountId));
         }
 
+        log.info("Beginning credit process for account ID: {} for amount: {}", accountId, amount);
         AccountEntity account = getAccountEntityById(accountId);
 
         validateAccount(account, request.getAmount());
 
-        BigDecimal newBalance = account.getBalance().add(request.getAmount());
+        BigDecimal newBalance = account.getBalance().add(amount);
+        log.info("Saving account ID: {} with updated balance: {}", accountId, newBalance);
         account.setBalance(newBalance);
 
         accountRepository.save(account);
